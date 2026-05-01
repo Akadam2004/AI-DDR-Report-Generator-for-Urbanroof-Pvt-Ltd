@@ -1,0 +1,46 @@
+% Pandoc header (-H): compatible with BasicTeX / minimal TeX Live installs.
+% Avoids enumitem, titlesec, microtype, xurl, etoolbox (often absent until tlmgr install).
+
+\usepackage[margin=1in,includeheadfoot,headheight=15pt]{geometry}
+\usepackage{parskip}
+
+\usepackage{graphicx}
+\setkeys{Gin}{width=\linewidth,keepaspectratio}
+
+\usepackage{url}
+\Urlmuskip=0mu plus 4mu
+
+\emergencystretch=3em
+\tolerance=3400
+\hbadness=3600
+\widowpenalty=3200
+\clubpenalty=3200
+
+\usepackage{fancyhdr}
+\fancyhf{}
+\fancyhead[C]{\small Detailed Diagnostic Report}
+\fancyfoot[C]{\small Page \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyhead[C]{\small Detailed Diagnostic Report}%
+  \fancyfoot[C]{\small Page \thepage}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+}
+
+\makeatletter
+% Tighter lists without enumitem.
+\def\@listi{\leftmargin\leftmargini
+  \parsep  4\p@ \@plus 2\p@ \@minus 1\p@
+  \topsep  8\p@ \@plus 4\p@ \@minus 4\p@
+  \itemsep 4\p@ \@plus 2\p@ \@minus 1\p@
+  \partopsep 3\p@ \@plus 2\p@ \@minus 2\p@
+  \itemindent\z@}
+\let\@listI\@listi
+\makeatother
+
+% Do not redefine \section here: Pandoc loads hyperref; replacing \@startsection-based
+% headings inside \AtBeginDocument triggers ``\spacefactor in vertical mode'' errors.
+
+\AtBeginDocument{\pagestyle{fancy}}
