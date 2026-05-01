@@ -21,8 +21,12 @@ _IMG_NA = "No photographs supplied for this location."
 _TABLE_CELL_NA = "Information not provided in source documents."
 _SHORT_CAPTION_MAX = 118
 _MAX_IMAGES_PER_AREA = 3
+_MAX_THERMAL_IMAGES_PER_AREA = 1
 
 _CAPTION_PRIMARY_FALLBACK = "Condition"
+_THERMAL_CAPTION = (
+    "Thermal image indicating temperature variation consistent with moisture presence"
+)
 
 _CLIENT_PHRASE_FIXES: tuple[tuple[str, str], ...] = (
     ("Recorded from inspection documentation.", "Observed during inspection."),
@@ -529,6 +533,7 @@ def _professional_image_caption(
     area_display: str,
     observations: Any,
     figure_slot: int,
+    image_item: dict[str, Any] | None = None,
     *,
     total_figures_in_area: int = 1,
 ) -> str:
@@ -539,6 +544,11 @@ def _professional_image_caption(
     sentence/context rotation). When multiple photographs exist for one zone,
     a short qualifier keeps captions distinct without repeating the same line.
     """
+    if isinstance(image_item, dict):
+        img_type = str(image_item.get("image_type", "")).strip().lower()
+        if img_type == "thermal":
+            return _THERMAL_CAPTION
+
     loc = _area_caption_locative(area_display)
     obs = _observation_dict_at(observations, figure_slot)
     if obs is None:
@@ -580,8 +590,9 @@ def _prepare_area_images(images: Any) -> list[dict[str, str]]:
     """Dedupe paths, preserve order, cap count for readable reports."""
     if not isinstance(images, list):
         return []
-    out: list[dict[str, str]] = []
+    out: list[dict[str, Any]] = []
     seen: set[str] = set()
+    thermal_count = 0
     for img in images:
         if not isinstance(img, dict):
             continue
@@ -591,8 +602,16 @@ def _prepare_area_images(images: Any) -> list[dict[str, str]]:
         p = path.strip()
         if p in seen:
             continue
+        img_type = str(img.get("image_type", "")).strip().lower()
+        if img_type == "thermal":
+            if thermal_count >= _MAX_THERMAL_IMAGES_PER_AREA:
+                continue
+            thermal_count += 1
         seen.add(p)
-        out.append({"path": p})
+        entry: dict[str, Any] = {"path": p}
+        if img_type in {"thermal", "inspection"}:
+            entry["image_type"] = img_type
+        out.append(entry)
         if len(out) >= _MAX_IMAGES_PER_AREA:
             break
     return out
@@ -1020,6 +1039,7 @@ def _render_ddr_markdown(report: dict[str, Any]) -> str:
                         heading_label,
                         observations,
                         emitted,
+                        img,
                         total_figures_in_area=nfig,
                     )
                     norm = caption_body.strip().lower()

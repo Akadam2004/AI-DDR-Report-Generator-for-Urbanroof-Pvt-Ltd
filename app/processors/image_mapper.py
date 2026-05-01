@@ -56,6 +56,7 @@ def _pick_single_area_for_page(page_lower: str, area_keys: list[str]) -> str | N
 def map_images_to_areas(
     parsed_pdf: dict[str, Any],
     merged_data: dict[str, Any],
+    image_type: str = "",
 ) -> dict[str, Any]:
     """
     Match embedded PDF images to merged areas using image ``page`` plus page
@@ -133,6 +134,10 @@ def map_images_to_areas(
         if path_clean in existing_paths:
             continue
 
-        images_list.append({"path": path_clean, "page": page})
+        entry: dict[str, Any] = {"path": path_clean, "page": page}
+        t = str(image_type).strip().lower()
+        if t in {"thermal", "inspection"}:
+            entry["image_type"] = t
+        images_list.append(entry)
 
     return out

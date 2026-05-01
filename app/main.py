@@ -54,8 +54,8 @@ def run_pipeline() -> None:
     thermal_data = extract_thermal_data(str(thermal_text or ""))
 
     merged = merge_observations(inspection_data, thermal_data)
-    merged = map_images_to_areas(inspection, merged)
-    merged = map_images_to_areas(thermal, merged)
+    merged = map_images_to_areas(inspection, merged, image_type="inspection")
+    merged = map_images_to_areas(thermal, merged, image_type="thermal")
     link_thermal_to_damp_areas(merged)
 
     root_causes = batch_root_cause(merged)
